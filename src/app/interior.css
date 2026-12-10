@@ -120,6 +120,20 @@
 .service-aside .button { font-size: 13px; }
 .service-aside small { font-size: 13px; }
 .service-aside .aside-other svg { flex: none; }
+.service-aside-position .service-aside { position: static; }
+@media (width > 700px) {
+  .service-aside-position {
+    position: sticky;
+    top: calc(var(--navbar-height) + 16px);
+  }
+}
+@media (width > 700px) and (height >= 670px) {
+  .service-aside-position {
+    display: grid;
+    align-items: center;
+    min-height: calc(100svh - var(--navbar-height) - 32px);
+  }
+}
 .area-disclaimer { color: #42474e; font-size: 14px; }
 .area-intro .lead, .privacy-copy p { max-width: 66ch; }
 .area-intro ~ .practices-grid .practice-card p {

@@ -17,7 +17,10 @@ export async function PracticeEnd({ practice, related }: { practice: Practice; r
     <>
       <section className="practice-contact-band" aria-labelledby="practice-contact-title">
         <div className="container">
-          <MaskTitle id="practice-contact-title">{title}</MaskTitle>
+          <div>
+            <MaskTitle id="practice-contact-title">{title}</MaskTitle>
+            <p>{english ? 'Contact our specialist using the links below:' : 'Contacta a nuestro asesor experto en los enlaces:'}</p>
+          </div>
           <div className="home-contact-links">
             <a href={contact.whatsapp}><BrandIcon name="WhatsApp" size={20} />WhatsApp · {contact.phone}</a>
             <a href={`mailto:${contact.email}`}><Mail size={19} aria-hidden="true" />{contact.email}</a>

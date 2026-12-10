@@ -1113,6 +1113,7 @@ body { background: var(--editorial-paper); }
 .practice-contact-band { background: var(--burgundy); color: #fff8ef; padding: clamp(34px, 6vw, 68px) 0; }
 .practice-contact-band .container { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 22px 40px; }
 .practice-contact-band h2 { max-width: 24ch; margin: 0; font: normal clamp(30px, 4.25vw, 50px)/1.12 Georgia, serif; }
+.practice-contact-band p { margin: 12px 0 0; font-size: 14px; line-height: 1.6; }
 .practice-contact-band .home-contact-links a { color: #fff8ef; }
 .practice-related h2 { margin: 0 0 24px; font: normal clamp(30px, 4vw, 48px)/1.1 Georgia, serif; }
 @media (min-width: 760px) {
