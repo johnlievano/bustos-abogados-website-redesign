@@ -140,7 +140,7 @@ export function Header(){
       event.currentTarget.querySelector<HTMLButtonElement>('.mobile-toggle')?.focus();
     }
   }}><div className="container header-inner">
-    <Link href="/#inicio-pagina" className="logo-link" aria-label={t("Bustos Abogados, ir al inicio")} onClick={closeNavigation} onNavigate={scrollHome}><Image src="/images/logo.png" alt="Bustos Abogados Intellectual Property" width={1020} height={337} sizes="(max-width: 700px) 190px, 230px" loading="eager" /></Link>
+    <Link href="/#inicio-pagina" className="logo-link" aria-label={t("Bustos Abogados, ir al inicio")} onClick={closeNavigation} onNavigate={scrollHome}><Image src="/images/logo.png" alt="Bustos Abogados Intellectual Property" width={1020} height={337} sizes="(max-width: 700px) 190px, (768px <= width < 1024px) 194px, 230px" loading="eager" /></Link>
     <nav className="desktop-nav" aria-label={t("Navegación principal")}>{navigationItems()}</nav>
     <Link href="/contacto" className="header-cta" onClick={closeNavigation}>{t("Hablemos")} <ArrowUpRight size={16} aria-hidden="true" /></Link>
     <button className="mobile-toggle" type="button" aria-expanded={open} aria-controls="mobile-navigation" aria-label={open?t("Cerrar menú"):t("Abrir menú")} onClick={()=>{setSubmenu('');setOpen(value => !value);}}><Menu size={24} aria-hidden="true" /><X size={24} aria-hidden="true" /></button>
