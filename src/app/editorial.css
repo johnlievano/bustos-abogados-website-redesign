@@ -1182,11 +1182,16 @@ body { background: var(--editorial-paper); }
 .footer-editorial .footer-back {
   display: inline-flex;
   align-items: center;
-  flex: none;
-  gap: 4px;
-  white-space: nowrap;
+  gap: 7px;
   color: var(--gold-light);
   text-decoration: none;
+}
+@media (768px <= width <= 1024px) {
+  .footer-editorial .footer-back {
+    flex: none;
+    gap: 4px;
+    white-space: nowrap;
+  }
 }
 .whatsapp-float {
   width: 56px;
