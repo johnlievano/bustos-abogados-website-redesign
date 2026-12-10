@@ -512,6 +512,10 @@ body { background: var(--editorial-paper); }
 }
 .firm-perspective .perspective-copy { display: flex; flex-direction: column; }
 .firm-perspective .reach-graphic { width: 100%; align-self: start; aspect-ratio: 5 / 4; }
+.firm-perspective .reach-graphic picture { display: contents; }
+@media (768px <= width <= 1024px) {
+  .firm-perspective .reach-graphic { align-self: stretch; aspect-ratio: auto; }
+}
 .firm-reasons { display: grid; gap: 0; margin: 0 0 18px; padding: 0; list-style: none; }
 .firm-reasons li {
   display: grid;
@@ -537,7 +541,7 @@ body { background: var(--editorial-paper); }
 .firm-directory-copy { display: grid; gap: 7px; min-width: 0; }
 .firm-directory-copy strong { font: normal clamp(16px, 1.75vw, 22px)/1.2 Georgia, serif; }
 .firm-directory-copy > span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--burgundy); }
-@media (max-width: 820px) {
+@media (width < 768px) {
   .firm-perspective .perspective-grid { grid-template-columns: minmax(0, 1fr); }
   .firm-perspective .reach-graphic { max-height: 440px; }
 }

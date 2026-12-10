@@ -1,5 +1,5 @@
 import { getTranslation } from '@/lib/i18n-server';
-import Image from 'next/image';
+import Image, { getImageProps } from 'next/image';
 import { LocalizedLink as Link } from '@/components/language-provider';
 import { ArrowUpRight, Check, Globe2, GraduationCap, ShieldCheck } from 'lucide-react';
 import { MaskTitle } from '@/components/mask-title';
@@ -21,6 +21,14 @@ const services = [
 
 export async function FirmPerspective() {
   const { t } = await getTranslation();
+  const mapAlt = t("Mapa ilustrado con una conexión entre Florida y Colombia");
+  const { props: tabletMap } = getImageProps({
+    src: '/images/alcance-internacional-tablet.webp',
+    alt: mapAlt,
+    width: 1000,
+    height: 1500,
+    sizes: '42vw',
+  });
 
   return (
     <section className="perspective-section firm-perspective" id="por-que-bustos" aria-labelledby="firm-perspective-title">
@@ -45,7 +53,10 @@ export async function FirmPerspective() {
             </a>
           </div>
           <figure className="reach-graphic">
-            <Image src="/images/alcance-internacional.webp" alt={t("Mapa ilustrado con una conexión entre Florida y Colombia")} fill sizes="(max-width: 820px) 94vw, (max-width: 1320px) 44vw, 555px" />
+            <picture>
+              <source media="(768px <= width <= 1024px)" srcSet={tabletMap.srcSet} sizes={tabletMap.sizes} />
+              <Image src="/images/alcance-internacional.webp" alt={mapAlt} fill sizes="(width < 768px) 94vw, (max-width: 1320px) 44vw, 555px" />
+            </picture>
             <figcaption>Bogotá, Colombia <span aria-hidden="true">·</span> {t("Fort Lauderdale, Estados Unidos")}</figcaption>
           </figure>
         </div>
