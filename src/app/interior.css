@@ -134,20 +134,10 @@
 .faq-item > p { margin-inline: clamp(18px, 3vw, 41px); }
 @media (prefers-reduced-motion: no-preference) {
   .faq-plus { transition: transform 180ms ease-out; }
-
-  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    .faq-item { interpolate-size: allow-keywords; }
-    .faq-item::details-content {
-      block-size: 0;
-      overflow: clip;
-      opacity: 0;
-      transition: block-size 220ms ease, opacity 180ms ease,
-        content-visibility 220ms allow-discrete;
-    }
-    .faq-item[open]::details-content {
-      block-size: auto;
-      opacity: 1;
-    }
+  .faq-item[open] > p { animation: faq-answer-enter 180ms ease-out; }
+  @keyframes faq-answer-enter {
+    from { opacity: .6; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
 .contact-method strong { font-size: 15px; }
