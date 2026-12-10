@@ -121,37 +121,6 @@
 @media (max-width: 600px) {
   .client-logos ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.intro-strip {
-  padding-block: clamp(28px, 4vw, 56px);
-  background: #f1e7d8;
-  border-block: 1px solid #e5d7c5;
-}
-.intro-strip-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(18px, 4vw, 52px);
-  padding-left: clamp(14px, 2vw, 28px);
-  border-left: 2px solid var(--gold);
-}
-.intro-strip h2 {
-  margin: 0;
-  color: var(--burgundy);
-  font: normal clamp(27px, 3vw, 43px)/1.13 Georgia, serif;
-  letter-spacing: -.025em;
-}
-.intro-strip p { margin: 12px 0 0; color: var(--ink); font-size: 14px; line-height: 1.7; }
-.intro-cta {
-  justify-self: start;
-  border: 1px solid var(--burgundy);
-  color: var(--burgundy);
-  background: transparent;
-  white-space: normal;
-}
-.intro-cta:is(:hover, :focus-visible) { background: var(--burgundy); color: white; }
-@media (max-width: 700px) {
-  .intro-strip-inner { grid-template-columns: minmax(0, 1fr); }
-}
 .services-section, .resources-section {
   background-color: #faf6ef;
   background-image: radial-gradient(#7c503321 .75px, transparent .85px);
