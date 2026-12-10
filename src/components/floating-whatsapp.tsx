@@ -1,0 +1,38 @@
+'use client';
+import { useTranslation } from '@/components/language-provider';
+
+import { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { BrandIcon } from '@/components/brand-icon';
+import { contact } from '@/lib/content';
+
+const message = 'Hola, vi su página web y quisiera consultar con Bustos Abogados.';
+
+export function FloatingWhatsApp() {
+  const { t } = useTranslation();
+
+  const [visible, setVisible] = useState(false);
+  const number = contact.tel.slice(1);
+
+  useEffect(() => {
+    function update() {
+      setVisible(window.scrollY > 260);
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+
+  return (<>
+    <a className="back-to-top-float" href="#inicio-pagina" data-visible={visible}
+      tabIndex={visible ? undefined : -1} aria-hidden={!visible} aria-label={t("Volver arriba")}>
+      <ArrowUp size={23} aria-hidden="true" />
+    </a>
+    <a className="whatsapp-float" data-visible={visible} href={`https://wa.me/${number}?text=${encodeURIComponent(t(message))}`}
+      target="_blank" rel="noopener noreferrer" tabIndex={visible ? undefined : -1}
+      aria-hidden={!visible} aria-label={t("Escribir por WhatsApp al ${contact.phone}").replace("${contact.phone}", String(contact.phone))}>
+      <span className="whatsapp-tooltip" aria-hidden="true"><strong>{t("WhatsApp directo")}</strong>{contact.phone}</span>
+      <BrandIcon name="WhatsApp" size={28} />
+    </a>
+  </>);
+}

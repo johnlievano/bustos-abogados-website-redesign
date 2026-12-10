@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diseno web editorial de marca"
+  short_description: "Disena sitios editoriales con la identidad de cada marca"
+  default_prompt: "Usa $diseno-web-editorial-de-marca para disenar este sitio a partir de su identidad y sus objetivos."
