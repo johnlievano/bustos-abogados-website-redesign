@@ -44,7 +44,7 @@ export function FloatingWhatsApp() {
     <a className="whatsapp-float" data-visible={visible} href={`https://wa.me/${number}?text=${encodeURIComponent(t(message))}`}
       target="_blank" rel="noopener noreferrer" tabIndex={visible ? undefined : -1}
       aria-hidden={!visible} aria-label={t("Escribir por WhatsApp al ${contact.phone}").replace("${contact.phone}", String(contact.phone))}>
-      <span className="whatsapp-tooltip" aria-hidden="true"><strong>{t("WhatsApp directo")}</strong>{contact.phone}</span>
+      <span className="whatsapp-tooltip" aria-hidden="true"><strong>{t("¿Quieres hablar con un asesor?")}</strong>{contact.phone}</span>
       <BrandIcon name="WhatsApp" size={28} />
     </a>
   </>);
