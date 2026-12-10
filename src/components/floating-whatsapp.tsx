@@ -12,6 +12,8 @@ export function FloatingWhatsApp() {
   const { t } = useTranslation();
 
   const [visible, setVisible] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  const showBackToTop = visible && !footerVisible;
   const number = contact.tel.slice(1);
 
   useEffect(() => {
@@ -23,9 +25,20 @@ export function FloatingWhatsApp() {
     return () => window.removeEventListener('scroll', update);
   }, []);
 
+  useEffect(() => {
+    const footer = document.querySelector('.footer-editorial');
+    if (!footer) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      setFooterVisible(entry.isIntersecting);
+    });
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
   return (<>
-    <a className="back-to-top-float" href="#inicio-pagina" data-visible={visible}
-      tabIndex={visible ? undefined : -1} aria-hidden={!visible} aria-label={t("Volver arriba")}>
+    <a className="back-to-top-float" href="#inicio-pagina" data-visible={showBackToTop}
+      tabIndex={showBackToTop ? undefined : -1} aria-hidden={!showBackToTop} aria-label={t("Volver arriba")}>
       <ArrowUp size={23} aria-hidden="true" />
     </a>
     <a className="whatsapp-float" data-visible={visible} href={`https://wa.me/${number}?text=${encodeURIComponent(t(message))}`}
