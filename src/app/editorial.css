@@ -1182,7 +1182,9 @@ body { background: var(--editorial-paper); }
 .footer-editorial .footer-back {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  flex: none;
+  gap: 4px;
+  white-space: nowrap;
   color: var(--gold-light);
   text-decoration: none;
 }
