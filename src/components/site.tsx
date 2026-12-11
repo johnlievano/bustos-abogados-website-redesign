@@ -9,14 +9,27 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X, Mail, Phone, MapPin, CircleHelp, ShieldCheck, Lightbulb, Copyright, Layers3, BriefcaseBusiness, Globe2, LayoutGrid } from 'lucide-react';
 import { contact, practices, type Practice } from '@/lib/content';
 import { MaskTitle } from '@/components/mask-title';
+import { ArrowUp, Award, BookOpen, ClipboardList, Handshake, LockKeyhole, MessageSquareQuote, Users, Video, type LucideIcon } from 'lucide-react';
 
 export function PracticeIcon({ name, size=27 }: { name:string; size?:number }) {
  const props = { size, strokeWidth:1.55, 'aria-hidden':true as const };
  switch(name){ case 'all':return <LayoutGrid {...props}/>; case 'registered': return <span className="registered-icon" style={{ fontSize: size }} aria-hidden="true">®</span>; case 'spark':return <Lightbulb {...props}/>; case 'copyright':return <Copyright {...props}/>; case 'shield':return <ShieldCheck {...props}/>; case 'layers':return <Layers3 {...props}/>; default:return <BriefcaseBusiness {...props}/>; }
 }
 
-const nav: { label: string; url: string; links?: { label: string; url: string; icon?: string }[] }[] = [
-  { label: 'Inicio', url: '/' },
+const nav: { label: string; url: string; links?: { label: string; url: string; icon?: string; Icon?: LucideIcon }[] }[] = [
+  { label: 'Inicio', url: '/', links: [
+    { label: 'Volver arriba', url: '/#inicio-pagina', Icon: ArrowUp },
+    { label: 'Confían en nosotros', url: '/#client-logos-title', Icon: Handshake },
+    { label: 'Nuestros servicios', url: '/#servicios', Icon: BriefcaseBusiness },
+    { label: '¿Por qué elegir a Bustos Abogados?', url: '/#por-que-bustos', Icon: ShieldCheck },
+    { label: 'Su consulta paso a paso', url: '/#proceso', Icon: ClipboardList },
+    { label: 'Equipo', url: '/#equipo-inicio', Icon: Users },
+    { label: 'Lo que dicen nuestros clientes', url: '/#testimonios', Icon: MessageSquareQuote },
+    { label: 'Entrevistas y videos', url: '/#videos', Icon: Video },
+    { label: 'Recursos para decidir', url: '/#recursos-inicio', Icon: BookOpen },
+    { label: 'Se ha visto en', url: '/#press-title', Icon: Award },
+    { label: 'Contacto', url: '/#consulta', Icon: Mail },
+  ] },
   { label: 'Nosotros', url: '/firma' },
   { label: 'Áreas de práctica', url: '/areas-de-practica', links: [
     { label: 'Todas las áreas', url: '/areas-de-practica', icon: 'all' },
@@ -24,8 +37,8 @@ const nav: { label: string; url: string; links?: { label: string; url: string; i
   ] },
   { label: 'Equipo', url: '/firma#equipo' },
   { label: 'Recursos', url: '/recursos', links: [
-    { label: 'AutorIA Blog', url: '/recursos' },
-    { label: 'Entrevistas y videos', url: '/#videos' },
+    { label: 'AutorIA Blog', url: '/recursos', Icon: BookOpen },
+    { label: 'Entrevistas y videos', url: '/#videos', Icon: Video },
   ] },
   { label: 'Preguntas frecuentes', url: '/preguntas-frecuentes' },
 ];
@@ -34,6 +47,7 @@ export function Header(){
 
  const [open, setOpen] = useState(false);
  const [submenu, setSubmenu] = useState('');
+ const [showHomeTopLink, setShowHomeTopLink] = useState(false);
  const headerRef = useRef<HTMLElement>(null);
  const pathname = stripLanguage(usePathname());
  const progressRef = useRef<HTMLSpanElement>(null);
@@ -50,6 +64,7 @@ export function Header(){
      const distance = page.scrollHeight - page.clientHeight;
      const progress = distance > 0 ? Math.min(1, Math.max(0, page.scrollTop / distance)) : 0;
      bar.style.transform = `scaleX(${progress})`;
+     setShowHomeTopLink(pathname === '/' && page.scrollTop > 80);
    };
    const scheduleUpdate = () => {
      if (!frame) frame = requestAnimationFrame(update);
@@ -93,17 +108,16 @@ export function Header(){
 
  function navigationItems(mobile = false) {
    return nav.map(({ label, url, links }, index) => {
-     if (!links) return (
-       <Link key={url} href={url === '/' ? '/#inicio-pagina' : url} className={isActive(url) ? 'active' : undefined}
-         aria-current={pathname === url ? 'page' : undefined} onClick={closeNavigation}
-         onNavigate={url === '/' ? scrollHome : undefined}>
-         {t(label)}{mobile && <ArrowRight size={16} aria-hidden="true" />}
+     if (!links || (url === '/' && pathname !== '/')) return (
+       <Link key={url} href={url} className={isActive(url) ? 'active' : undefined}
+         aria-current={pathname === url ? 'page' : undefined} onClick={closeNavigation}>
+         {t(label)}{mobile && url !== '/' && <ArrowRight size={16} aria-hidden="true" />}
        </Link>
      );
      const id = `${mobile ? 'mobile' : 'desktop'}-submenu-${index}`;
      const expanded = submenu === id;
      return (
-       <div className="nav-disclosure" key={url} onBlur={(event) => {
+       <div className={url === '/' ? 'nav-disclosure home-nav-disclosure' : 'nav-disclosure'} key={url} onBlur={(event) => {
          if (expanded && !event.currentTarget.contains(event.relatedTarget)) setSubmenu('');
        }}>
          <button type="button" className={isActive(url) ? 'active' : undefined}
@@ -111,11 +125,15 @@ export function Header(){
            onClick={() => setSubmenu(expanded ? '' : id)}>
            {t(label)}<ChevronDown size={15} aria-hidden="true" />
          </button>
-         <ul className="nav-submenu" id={id} hidden={!expanded} inert={!expanded}>
-           {links.map((link) => (
+         <ul className={url === '/' ? 'nav-submenu home-nav-submenu' : 'nav-submenu'} id={id} hidden={!expanded} inert={!expanded}>
+           {links.filter(link => link.url !== '/#inicio-pagina' || showHomeTopLink).map((link) => (
              <li key={link.url}>
-               <Link href={link.url} onClick={closeNavigation} aria-current={pathname === link.url ? 'page' : undefined}>
-                 {link.icon && <span className="nav-practice-icon"><PracticeIcon name={link.icon} size={16} /></span>}{t(link.label)}
+               <Link href={link.url} onClick={closeNavigation}
+                 onNavigate={link.url === '/#inicio-pagina' ? scrollHome : undefined}
+                 aria-current={pathname === link.url ? 'page' : undefined}>
+                 {link.Icon && <span className="nav-practice-icon"><link.Icon size={16} strokeWidth={1.55} aria-hidden="true" /></span>}
+                 {link.icon && <span className="nav-practice-icon"><PracticeIcon name={link.icon} size={16} /></span>}
+                 {t(link.label)}
                </Link>
              </li>
            ))}
@@ -151,9 +169,9 @@ export function Header(){
  </>;
 }
 export function SectionEyebrow({children}: {children:React.ReactNode}){return <div className="eyebrow"><span className="eyebrow-line"/>{children}</div>}
-export function PracticeCard({practice, index}: {practice:Practice; index?:number}){
+export function PracticeCard({practice, index}: {practice: Pick<Practice, 'slug' | 'icon' | 'title' | 'short'> & Partial<Pick<Practice, 'number'>>; index?:number}){
   const { t } = useTranslation();
-return <Link href={`/areas-de-practica/${practice.slug}`} className="practice-card"><div className="practice-card-top"><div className="practice-icon"><PracticeIcon name={practice.icon}/></div><span className="card-num">{index!==undefined?String(index+1).padStart(2,'0'):practice.number} / 06</span></div><div><h3>{t(practice.title)}</h3><p>{t(practice.short)}</p></div><span className="card-link">{t("Explorar área")} <ArrowUpRight size={18}/></span></Link>}
+return <Link href={`/areas-de-practica/${practice.slug}`} className="practice-card"><div className="practice-card-top"><div className="practice-icon">{practice.icon === 'lock' ? <LockKeyhole size={27} strokeWidth={1.55} aria-hidden="true" /> : <PracticeIcon name={practice.icon}/>}</div><span className="card-num">{index!==undefined?String(index+1).padStart(2,'0'):practice.number} / 06</span></div><div><h3>{t(practice.title)}</h3><p>{t(practice.short)}</p></div><span className="card-link">{t("Explorar área")} <ArrowUpRight size={18}/></span></Link>}
 export function ContactBand(){
   const { t } = useTranslation();
 return <section className="contact-band"><div className="container contact-band-inner"><div><SectionEyebrow>{t("HABLEMOS DE SU PROYECTO")}</SectionEyebrow><h2>{t("El primer paso es")}<br/><em>{t("una conversación.")}</em></h2><p>{t("Cuéntenos qué necesita proteger o resolver. Le ayudaremos a identificar el siguiente paso.")}</p></div><Link href="/contacto" className="button button-light">{t("Iniciar una consulta")} <ArrowUpRight size={19}/></Link></div></section>}

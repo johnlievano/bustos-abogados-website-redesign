@@ -328,6 +328,22 @@
 }
 .desktop-nav .nav-disclosure > button { min-height: var(--navbar-height); }
 .desktop-nav .nav-submenu { top: calc(100% + 4px); }
+.desktop-nav .home-nav-disclosure { position: static; }
+.desktop-nav .home-nav-submenu {
+  inset-inline: 0;
+  width: min(840px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 12px;
+  max-height: calc(100dvh - var(--navbar-height, 84px) - 45px);
+  overflow-y: auto;
+  box-shadow: 0 14px 32px #320b121c;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+.desktop-nav .home-nav-submenu[hidden] { display: none; }
+.site-header .desktop-nav .home-nav-submenu li { display: flex; border: 0; }
+.site-header .desktop-nav .home-nav-submenu a { width: 100%; min-height: 44px; border-bottom: 1px solid var(--line); }
 @media (768px <= width < 1024px) {
   :root { --navbar-height: 76px; }
   html { scroll-padding-top: calc(var(--navbar-height) + 1px); }
@@ -464,6 +480,14 @@
 body { background: var(--editorial-paper); }
 .editorial-home :is(.client-logos, .proof-section, .client-stories, .firm-videos) { background: var(--editorial-paper); }
 .editorial-home .client-logos li { background: var(--editorial-card); }
+.editorial-home .client-logos li:is(:hover, :focus-within) {
+  border-color: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-home .client-logos li {
+    transition: border-color 180ms ease-out;
+  }
+}
 .profile-card, .firm-video, .testimonial, .editorial-home .client-stories article,
 .article-card, .practice-card, .services-section .practice-card {
   border: 0;
