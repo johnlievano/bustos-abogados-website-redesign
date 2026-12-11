@@ -19,7 +19,7 @@ export async function HomeHero() {
             <span className="hero-line"><span>{t("a protegerlo.")}</span></span>
           </h1>
           <HeroServices />
-          <p className="hero-description">{t("Asesoría jurídica para empresas, creadores e innovadores en Colombia y Estados Unidos.")}</p>
+          <p className="hero-description">{t("Protegemos marcas, ideas y obras en Colombia y EE. UU.")}</p>
           <div className="hero-actions">
             <Link href="/areas-de-practica" className="button button-gold">{t("Ver todas las áreas")} <ArrowUpRight size={18} aria-hidden="true" /></Link>
             <Link href="/contacto" className="hero-secondary">{t("Hablemos de su caso")} <ArrowRight size={18} aria-hidden="true" /></Link>

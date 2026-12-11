@@ -55,10 +55,10 @@
 }
 .hero-description {
   margin: 0;
-  max-width: 550px;
-  color: #f0e4e1;
-  font-size: 13px;
-  line-height: 1.85;
+  max-width: 52ch;
+  color: #fff3ea;
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.7;
 }
 .hero-principles {
   display: flex;
