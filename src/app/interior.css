@@ -148,10 +148,24 @@
 .faq-item > p { margin-inline: clamp(18px, 3vw, 41px); }
 @media (prefers-reduced-motion: no-preference) {
   .faq-plus { transition: transform 180ms ease-out; }
-  .faq-item[open] > p { animation: faq-answer-enter 180ms ease-out; }
-  @keyframes faq-answer-enter {
-    from { opacity: .6; transform: translateY(-3px); }
-    to { opacity: 1; transform: translateY(0); }
+  @supports selector(details::details-content) {
+    .faq-item::details-content {
+      display: flow-root;
+      overflow: clip;
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      opacity: 0;
+      transition: block-size 260ms ease, opacity 200ms ease,
+        content-visibility 260ms allow-discrete;
+    }
+    .faq-item[open]::details-content { block-size: auto; opacity: 1; }
+  }
+  @supports not selector(details::details-content) {
+    .faq-item[open] > p { animation: faq-answer-enter 180ms ease-out; }
+    @keyframes faq-answer-enter {
+      from { opacity: .6; transform: translateY(-3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
   }
 }
 .contact-method strong { font-size: 15px; }
