@@ -316,6 +316,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .nav-disclosure > button svg { transition: transform 150ms ease-out; }
+  .home-nav-disclosure > button svg { animation: home-chevron-enter 220ms ease-out both; }
+  @keyframes home-chevron-enter {
+    from { opacity: 0; translate: -3px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
   .nav-submenu {
     opacity: 1;
     translate: 0 0;
@@ -895,6 +900,27 @@ body { background: var(--editorial-paper); }
 }
 .page-hero h1 {
   color: inherit;
+}
+.practice-detail {
+  --practice-navy: #142947;
+  --burgundy: var(--practice-navy);
+  --burgundy-dark: #0d1d35;
+  background: #f3ede3;
+}
+.practice-detail .service-audience,
+.practice-detail .block-icon,
+.practice-detail .practice-related {
+  background: #ebe0d1;
+}
+.practice-detail > .home-contact {
+  background: var(--practice-navy);
+  color: var(--editorial-card);
+}
+.practice-detail .home-contact-intro :is(.eyebrow, em) {
+  color: var(--gold-light);
+}
+.practice-detail .home-contact-intro p {
+  color: #e5ebf4;
 }
 .page-hero p {
   color: #fff1e4;
