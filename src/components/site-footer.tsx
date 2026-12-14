@@ -27,7 +27,7 @@ export async function Footer() {
   const { t } = await getTranslation();
 
   return (
-    <footer className="footer footer-editorial">
+    <footer id="pie-de-pagina" className="footer footer-editorial">
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
@@ -64,7 +64,17 @@ export async function Footer() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Bustos Abogados</span>
+          <span className="footer-copyright">
+            © {new Date().getFullYear()} Bustos Abogados
+            <a className="footer-credit" href="https://aurea-web.com/" target="_blank" rel="noopener noreferrer" aria-label="By Áurea Web">
+              By
+              <svg role="img" aria-label="Áurea Web" viewBox="0 0 46 30" width="31" height="20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <title>Áurea Web</title>
+                <path d="M1 1h44v28H1zM28 1v28m0-10.5h17m-10.5 0V29M28 22.5h6.5" opacity=".7" />
+                <path d="M1 29C1 14 13 1 28 1c9 0 17 8 17 17.5C45 24 40.5 29 34.5 29c-3.6 0-6.5-2.9-6.5-6.5a4 4 0 0 1 4-4c1.4 0 2.5 1.1 2.5 2.5 0 .8-.7 1.5-1.5 1.5" />
+              </svg>
+            </a>
+          </span>
           <span>{t("Información general, no constituye asesoría jurídica para un caso particular.")}</span>
           <Link href="/privacidad">{t("Privacidad")}</Link>
           <a className="footer-back" href="#inicio-pagina">{t("Volver arriba")} <ArrowUp size={15} aria-hidden="true" /></a>
