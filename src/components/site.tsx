@@ -169,9 +169,9 @@ export function Header(){
  </>;
 }
 export function SectionEyebrow({children}: {children:React.ReactNode}){return <div className="eyebrow"><span className="eyebrow-line"/>{children}</div>}
-export function PracticeCard({practice, index}: {practice: Pick<Practice, 'slug' | 'icon' | 'title' | 'short'> & Partial<Pick<Practice, 'number'>>; index?:number}){
+export function PracticeCard({practice, index, fromHome = false}: {practice: Pick<Practice, 'slug' | 'icon' | 'title' | 'short'> & Partial<Pick<Practice, 'number'>>; index?:number; fromHome?:boolean}){
   const { t } = useTranslation();
-return <Link href={`/areas-de-practica/${practice.slug}`} className="practice-card"><div className="practice-card-top"><div className="practice-icon">{practice.icon === 'lock' ? <LockKeyhole size={27} strokeWidth={1.55} aria-hidden="true" /> : <PracticeIcon name={practice.icon}/>}</div><span className="card-num">{index!==undefined?String(index+1).padStart(2,'0'):practice.number} / 06</span></div><div><h3>{t(practice.title)}</h3><p>{t(practice.short)}</p></div><span className="card-link">{t("Explorar área")} <ArrowUpRight size={18}/></span></Link>}
+return <Link href={`/areas-de-practica/${practice.slug}${fromHome ? "?desde=inicio" : ""}`} className="practice-card"><div className="practice-card-top"><div className="practice-icon">{practice.icon === 'lock' ? <LockKeyhole size={27} strokeWidth={1.55} aria-hidden="true" /> : <PracticeIcon name={practice.icon}/>}</div><span className="card-num">{index!==undefined?String(index+1).padStart(2,'0'):practice.number} / 06</span></div><div><h3>{t(practice.title)}</h3><p>{t(practice.short)}</p></div><span className="card-link">{t("Explorar área")} <ArrowUpRight size={18}/></span></Link>}
 export function ContactBand(){
   const { t } = useTranslation();
 return <section className="contact-band"><div className="container contact-band-inner"><div><SectionEyebrow>{t("HABLEMOS DE SU PROYECTO")}</SectionEyebrow><h2>{t("El primer paso es")}<br/><em>{t("una conversación.")}</em></h2><p>{t("Cuéntenos qué necesita proteger o resolver. Le ayudaremos a identificar el siguiente paso.")}</p></div><Link href="/contacto" className="button button-light">{t("Iniciar una consulta")} <ArrowUpRight size={19}/></Link></div></section>}
