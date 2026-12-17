@@ -5,7 +5,7 @@ import { cmsRelated, cmsAsset, cmsDocument, cmsEnabled, cmsMetadata, cmsPath, cm
 import type { Language } from '@/lib/i18n';
 import { resourceArticles } from '@/lib/autoria';
 import { AutoriaArticleEnd } from './autoria-end';
-import { ArticlePreviewCover, ArticleBackLabel, ArticleLayout } from './article-layout';
+import { ArticleBackLabel, ArticleLayout } from './article-layout';
 import { pageTemplate } from './pages/templates';
 import { previewLocale, translationFor as serverTranslationFor } from '@/lib/i18n-server';
 import { ContactFormWithTopic } from '@/components/contact-form';
@@ -1109,9 +1109,7 @@ export async function CmsPage({ articleEditor=false, document, children, renderA
       </>
     );
 
-    const heroTextNode = preview && !articleEditor && imported && !heroImage
-      ? <ArticlePreviewCover src="/images/registro-colombia.webp">{headerCopy}</ArticlePreviewCover> : headerCopy;
-    const isArticleSplit = (heroLayout === 'right' || heroLayout === 'left') && (articleEditor || Boolean(heroCoverNode));
+    const isArticleSplit = (heroLayout === 'right' || heroLayout === 'left') && Boolean(heroCoverNode);
     const articleMedia = document.metadata.media ?? {};
     // código nuevo edizon
     const tocCollector = { items: [] as ArticleTocItem[], usedIds: new Set<string>() };
@@ -1142,8 +1140,9 @@ export async function CmsPage({ articleEditor=false, document, children, renderA
       <section className={`article-hero${heroBgUrl ? ' cms-hero-bg-section' : ''}${heroBlock?.style?.animation && heroBlock.style.animation !== 'none' ? ` cms-anim-${heroBlock.style.animation}` : ''}`} {...heroAttrs}>
         <div className={`container article-hero-inner${isArticleSplit ? ` cms-hero-split-grid${heroLayout === 'left' ? ' cms-hero-split-left' : ''}` : ''}`}>
           {heroLayout === 'top' && heroCoverNode}
-          {isArticleSplit ? <div className="cms-hero-copy-col">{heroTextNode}</div> : heroTextNode}
-          {(heroLayout === 'bottom' || isArticleSplit) && (heroCoverNode || (articleEditor && <button className="cms-article-cover-wrap" style={{border:'1px dashed currentColor',minHeight:200,color:'white'}}>+ Imagen de portada</button>))}
+          {isArticleSplit ? <div className="cms-hero-copy-col">{headerCopy}</div> : headerCopy}
+          {(heroLayout === 'bottom' || isArticleSplit) && heroCoverNode}
+          {articleEditor && !heroCoverNode && <div className="cms-article-cover-wrap" hidden />}
         </div>
       </section>
     );

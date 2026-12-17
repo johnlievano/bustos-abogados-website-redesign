@@ -325,10 +325,34 @@ export function PreviewVisualEditBridge({ parentOrigin }: { parentOrigin?: strin
     postToParent({ type: "cms:block-images", blockId, items: images });
   }, [postToParent]);
 
-  // Al iniciar, aislar de inmediato la primera sección y escanear todos sus elementos editables.
+  const restoredScroll = useRef<{ blockId: string; top: number } | null>(null);
+  useEffect(() => {
+    if (!window.name.startsWith("canva-studio-")) return;
+    const key = "scroll:" + window.name;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key) ?? "null");
+      if (typeof saved?.blockId === "string" && Number.isFinite(saved.top)) {
+        restoredScroll.current = saved;
+      }
+      sessionStorage.removeItem(key);
+    } catch { /* Storage can be disabled in embedded previews. */ }
+    function rememberScroll() {
+      const blockId = document.querySelector<HTMLElement>('[data-cms-block-id][data-cms-focused="true"]')?.dataset.cmsBlockId;
+      if (!blockId) return;
+      try {
+        sessionStorage.setItem(key, JSON.stringify({ blockId, top: window.scrollY }));
+      } catch { /* The editor can still restore the section from its URL. */ }
+    }
+    window.addEventListener("pagehide", rememberScroll);
+    return () => window.removeEventListener("pagehide", rememberScroll);
+  }, []);
+
   useEffect(() => {
     document.body.classList.add("cms-section-isolated");
-    const firstBlock = document.querySelector<HTMLElement>("[data-cms-block-id]");
+    const blocks = document.querySelectorAll<HTMLElement>("[data-cms-block-id]");
+    const firstBlock = Array.from(blocks).find(
+      (block) => block.dataset.cmsBlockId === restoredScroll.current?.blockId,
+    ) ?? blocks[0];
     const firstId = firstBlock?.dataset.cmsBlockId;
     if (firstId) {
       document.querySelectorAll<HTMLElement>(`[data-cms-block-id="${firstId}"], [data-cms-elements-host="${firstId}"]`)
@@ -601,6 +625,8 @@ export function PreviewVisualEditBridge({ parentOrigin }: { parentOrigin?: strin
       });
 
       const el = matched.el;
+      const isBackgroundText = el.classList.contains("process-mark");
+      const initialText = readEditableText(el);
       const prevOutline = el.style.outline;
       el.contentEditable = "true";
       el.style.outline = "2px solid #c99354";
@@ -611,6 +637,10 @@ export function PreviewVisualEditBridge({ parentOrigin }: { parentOrigin?: strin
         refreshBoxes();
       };
       const finish = () => {
+        const value = readEditableText(el);
+        if (isBackgroundText && value !== initialText) {
+          postToParent({ type: "cms:commit-background-text", blockId, key: matched.key, value });
+        }
         el.removeAttribute("contenteditable");
         el.style.outline = prevOutline;
         el.removeEventListener("input", onInput);
@@ -990,10 +1020,13 @@ export function PreviewVisualEditBridge({ parentOrigin }: { parentOrigin?: strin
             .forEach((el) => el.setAttribute("data-cms-focused", "true"));
           setSelectedId(data.blockId);
           emitSectionInventory(data.blockId);
-          window.scrollTo({ top: 0 });
+          const saved = restoredScroll.current;
+          restoredScroll.current = null;
+          window.scrollTo({ top: saved?.blockId === data.blockId ? saved.top : 0, behavior: "instant" });
         } else {
           document.body.classList.remove("cms-section-isolated");
         }
+        postToParent({ type: "cms:section-focused", blockId: data.blockId });
         requestAnimationFrame(refreshBoxes);
         return;
       }
@@ -1684,7 +1717,21 @@ export function PreviewVisualEditBridge({ parentOrigin }: { parentOrigin?: strin
         <div data-cms-bridge-ui="true" style={{ position: "fixed", left: 0, right: 0, top: "50%", height: "1px", borderTop: "1px dashed #c99354", pointerEvents: "none", zIndex: 9999 }} />
       )}
       {/* código nuevo edizon */}
-      {editMode && <style>{`.hero-photo-shade { pointer-events: none !important; }`}</style>}
+      {editMode && <style>{`
+        .hero-photo-shade { pointer-events: none !important; }
+        [data-cms-block-id] .process-mark {
+          pointer-events: auto;
+          user-select: text;
+          cursor: text;
+        }
+        [data-cms-block-id] .process-mark[contenteditable="true"] {
+          caret-color: #ffd16b;
+        }
+        [data-cms-block-id] .process-mark[contenteditable="true"]::selection {
+          color: #470a10;
+          background: #e9c89c;
+        }
+      `}</style>}
     </>
   );
 }

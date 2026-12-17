@@ -3,8 +3,8 @@
 import { useEffect } from 'react';
 
 const fields: Record<string,string> = {
-  title:'.article-hero h1', intro:'.cms-hero-copy-col > p', eyebrow:'.article-hero .eyebrow',
-  byline:'.cms-hero-copy-col > span', contactTitle:'#autoria-contact-title span span',
+  title:'.article-hero h1', intro:'.article-hero-inner > p, .article-hero-inner > .cms-hero-copy-col > p', eyebrow:'.article-hero .eyebrow',
+  byline:'.article-hero-inner > span, .article-hero-inner > .cms-hero-copy-col > span', contactTitle:'#autoria-contact-title span span',
   contactText:'.autoria-contact-inner > div > p', phone:'.autoria-contact-links a:first-child span:last-child',
   email:'.autoria-contact-links a:last-child span', profileTitle:'#autoria-profile-title',
   profileText:'.autoria-profile p', profileLink:'.autoria-profile a',
@@ -20,11 +20,12 @@ export function ArticleCanvas({origin}:{origin?:string}) {
     for(const [key,selector] of Object.entries(fields)){
       const element=document.querySelector<HTMLElement>(selector);
       if(!element) continue;
-      let node=element;
-      if(element.querySelector('svg,.eyebrow-line')){
+      let node=element.querySelector<HTMLElement>(':scope > [data-article-copy]') ?? element;
+      if(node === element && element.querySelector('svg,.eyebrow-line')){
         node=document.createElement('span');
+        node.dataset.articleCopy = '';
         for(const child of [...element.childNodes]) if(child.nodeType===3) node.append(child);
-        element.prepend(node);
+        element.append(node);
       }
       nodes.set(key,node);
       node.dataset.placeholder=key==='title'?'Título del artículo':key==='intro'?'Resumen del artículo':'Escribe aquí';
@@ -35,7 +36,7 @@ export function ArticleCanvas({origin}:{origin?:string}) {
     const measure=()=>{
       const rect=slot.getBoundingClientRect();
       window.parent.postMessage({type:"cms:article-layout",left:rect.left,top:rect.top+window.scrollY,
-        width:rect.width,height:Math.ceil(main.getBoundingClientRect().bottom+window.scrollY)},origin);
+        width:rect.width,fontSize:parseFloat(getComputedStyle(slot).fontSize),height:Math.ceil(main.getBoundingClientRect().bottom+window.scrollY)},origin);
     };
     const observer=new ResizeObserver(measure);
     [main,slot,...main.querySelectorAll("section")].forEach(el=>observer.observe(el));
@@ -61,7 +62,17 @@ export function ArticleCanvas({origin}:{origin?:string}) {
       if(event.origin!==origin||event.source!==window.parent||event.data?.type!=='cms:article-values')return;
       const {values,images,write,coverImageId,imagePosition}=event.data;
       const cover=document.querySelector<HTMLElement>(actions.cover);
-      if(cover && !coverImageId)cover.textContent='+ Imagen de portada';
+      if (cover) {
+        cover.hidden = !coverImageId;
+        const hero = cover.closest('.article-hero-inner');
+        if (hero && !hero.querySelector('.cms-hero-copy-col') && coverImageId) {
+          const copy = document.createElement('div');
+          copy.className = 'cms-hero-copy-col';
+          for (const child of [...hero.children]) if (child !== cover) copy.append(child);
+          hero.prepend(copy);
+        }
+        hero?.classList.toggle('cms-hero-split-grid', Boolean(coverImageId));
+      }
       for(const [key,node] of nodes){
         node.contentEditable=write?'plaintext-only':'false';
         if(document.activeElement!==node && typeof values[key]==='string' && node.textContent!==values[key])node.textContent=values[key];

@@ -17,5 +17,5 @@ export default async function Layout({ children, params }: { children: ReactNode
   const colors = settings?.brand?.colors;
   const style = colors ? { '--cms-background': colors.background, '--cms-foreground': colors.foreground,
     '--cms-action': colors.action, '--cms-on-action': colors.onAction } as CSSProperties : undefined;
-  return <html lang={document?.locale ?? 'es'}><body className={montserrat.variable} style={style}>{children}</body></html>;
+  return <html lang={document?.locale ?? 'es'}><body id="inicio-pagina" className={montserrat.variable} style={style}>{children}</body></html>;
 }

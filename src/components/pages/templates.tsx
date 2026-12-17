@@ -28,9 +28,12 @@ export async function pageTemplate(document: CmsDocument) {
   const entry = Object.hasOwn(templates, path) ? templates[path as keyof typeof templates] : undefined;
   const slug = path.split('/')[2];
   const practice = path.startsWith('/areas-de-practica/') && practices.some(item => item.slug === slug);
-  if ((!entry && !practice) || !document.revision.blocks.some(block => block.anchor?.startsWith('seccion-importada-'))) return;
+  if (!entry && !practice) return;
+  const keys: readonly string[] = entry?.[1] ?? ['hero-title','seccion-importada-2','seccion-importada-3','seccion-importada-4','seccion-importada-5'];
+  const anchors = new Set(document.revision.blocks.map(block => block.anchor));
+  const imported = document.revision.blocks.some(block => block.anchor?.startsWith('seccion-importada-'));
+  if (!imported && !keys.every(key => anchors.has(key))) return;
   const root = entry ? await entry[0]() : await Practice({params: Promise.resolve({slug})});
-  const keys: readonly string[] = entry?.[1] ?? ['hero-title','seccion-importada-2','seccion-importada-3'];
   const sections = Children.toArray(root.props.children).filter(isValidElement);
   const slots = new Map<string, ReactNode>(keys.map((key, i) => [key, sections[i]]));
   const used = new Set<string>();

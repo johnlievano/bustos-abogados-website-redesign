@@ -35,6 +35,11 @@
   height: auto;
   background: #2b1d1b;
 }
+.hero-photo > picture,
+.reach-graphic-media > picture {
+  position: absolute;
+  inset: 0;
+}
 .hero-photo img {
   object-position: center top;
 }

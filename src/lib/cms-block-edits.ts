@@ -32,7 +32,6 @@ const EDITABLE_SELECTOR = [
   ".article-read",
   ".hero-service-item",
   ".hero-services-eyebrow",
-  ".process-mark",
   ".experience-number",
   ".firm-directory-copy strong",
   ".firm-directory-copy > span",
@@ -106,6 +105,7 @@ export function applyEditableText(el: HTMLElement, value: string): void {
 // Pasos: inspecciona la clase CSS o etiqueta HTML del elemento y devuelve el nombre correspondiente.
 // Cómo cambiarla: añade casos nuevos si incorporas nuevas secciones o clases en la landing.
 function labelForElement(el: HTMLElement): string {
+  if (el.classList.contains("process-mark")) return "Texto de fondo";
   if (el.classList.contains("eyebrow")) return "Antetítulo";
   const tag = el.tagName.toLowerCase();
   if (tag === "h1") return "Título principal";
@@ -164,6 +164,10 @@ export function scanBlockEditableSlots(section: HTMLElement): EditableSlot[] {
   });
 
   const leaves = raw.filter((el) => !raw.some((other) => other !== el && el.contains(other)));
+
+  // Append the background text to preserve the keys of existing saved edits.
+  const background = section.querySelector<HTMLElement>(".process-mark");
+  if (background) leaves.push(background);
 
   return leaves.slice(0, 80).map((el, index) => {
     const key = `t${index}`;

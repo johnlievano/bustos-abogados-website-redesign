@@ -5,6 +5,9 @@ Por qué este enfoque: aísla el borrador global bajo /preview/ manteniendo las 
 Qué hace paso a paso: valida el idioma y token firmado, carga la configuración borrador y el documento Home, y renderiza Header, CmsPage, Footer y anuncios en modo vista previa.
 */
 import { notFound } from 'next/navigation';
+import Home from '@/components/pages/inicio';
+import { ResourceArticle } from '@/components/resource-article';
+import { previewLocale } from '@/lib/i18n-server';
 import type { CSSProperties } from 'react';
 import { cmsDocument, cmsPath, cmsFetch, type Settings } from '@/lib/cms';
 import { previewToken, resolvedPreviewOrigin, resolvedPreviewParent } from '@/lib/cms-preview';
@@ -55,7 +58,8 @@ export default async function GlobalPartsDraftPreviewPage({
     managedDocument('/', locale),
     cmsDocument(cmsPath('/recursos/registrar-marca-colombia',locale)),
   ]);
-  if (!settings || !document) notFound();
+  if (!settings) notFound();
+  previewLocale().value = locale;
 
   const colors = settings.brand?.colors;
   const theme = colors
@@ -70,8 +74,8 @@ export default async function GlobalPartsDraftPreviewPage({
   return (
     <div style={theme}>
       <LanguageProvider language={locale} previewPath="/">
-        <GlobalPreviewContent article={article ? <CmsPage document={article} preview /> : <p>El artículo de referencia no está publicado.</p>} settings={settings} parentOrigin={parentOrigin} initialTab={initialTab}>
-          <CmsPage document={document} preview />
+        <GlobalPreviewContent article={article ? <CmsPage document={article} preview /> : <ResourceArticle slug="registrar-marca-colombia" language={locale} />} settings={settings} parentOrigin={parentOrigin} initialTab={initialTab}>
+          {document ? <CmsPage document={document} preview /> : <Home />}
         </GlobalPreviewContent>
       </LanguageProvider>
     </div>
