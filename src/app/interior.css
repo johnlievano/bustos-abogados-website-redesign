@@ -211,10 +211,12 @@
   gap: 8px;
 }
 .contact-form .contact-phone-controls :is(select, input) { min-width: 0; }
+/* código nuevo edizon */
 .contact-phone-prefix {
   position: relative;
   display: grid;
   min-width: 0;
+  min-height: 43px;
   border: 1px solid #dcd8d2;
   border-radius: 3px;
   background: var(--white);
@@ -223,10 +225,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
   padding-inline: 11px;
+  white-space: nowrap;
   color: var(--ink);
   font-size: 12px;
   font-weight: 400;
+}
+.contact-phone-prefix > span svg {
+  flex-shrink: 0;
 }
 .contact-phone-prefix select {
   position: absolute;

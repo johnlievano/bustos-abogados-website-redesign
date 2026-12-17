@@ -10,17 +10,17 @@ const covers: Record<string, string> = {
   'marca-estados-unidos': '/images/registro-estados-unidos.webp',
 };
 
-type ArticlePreview = Pick<(typeof articles)[number], 'slug' | 'category' | 'read' | 'title' | 'description'> & { legacyPath?: string };
+type ArticlePreview = Pick<(typeof articles)[number], 'slug' | 'category' | 'read' | 'title' | 'description'> & { legacyPath?: string; cover?: string };
 
 export async function ArticleCard({ article }: { article: ArticlePreview }) {
   const { t } = await getTranslation();
 
   const { slug, category, read, title, description } = article;
-  const image = article.legacyPath ? `/images/autoria/${slug}.webp` : covers[slug];
+  const image = article.cover ?? (article.legacyPath ? `/images/autoria/${slug}.webp` : covers[slug]);
   return (
     <Link href={`/recursos/${slug}`} className="article-card">
       <div className={slug === 'codigo-fuente' ? 'article-art article-cover article-cover-symbol' : 'article-art article-cover'}>
-        {image && <Image src={image} alt="" fill sizes="(max-width: 700px) 94vw, (max-width: 850px) 46vw, (max-width: 1320px) 31vw, 400px" />}
+        {image && <Image unoptimized={Boolean(article.cover)} src={image} alt="" fill sizes="(max-width: 700px) 94vw, (max-width: 850px) 46vw, (max-width: 1320px) 31vw, 400px" />}
         <ArrowUpRight size={19} aria-hidden="true" />
       </div>
       <div className="article-meta">{t(category)} <span>·</span> {read} {t("DE LECTURA")}</div>

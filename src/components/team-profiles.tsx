@@ -1,4 +1,6 @@
-import { getTranslation } from '@/lib/i18n-server';
+// código nuevo edizon
+import { getTranslation, translationFor } from '@/lib/i18n-server';
+import type { Language } from '@/lib/i18n';
 import Image from 'next/image';
 import { LocalizedLink as Link } from '@/components/language-provider';
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
@@ -55,8 +57,14 @@ const team: TeamMember[] = [
   },
 ];
 
-export async function TeamProfiles({ showBios = false }: { showBios?: boolean }) {
-  const { t } = await getTranslation();
+export async function TeamProfiles({
+  showBios = false,
+  language,
+}: {
+  showBios?: boolean;
+  language?: Language;
+}) {
+  const t = language ? await translationFor(language) : (await getTranslation()).t;
 
   return (
     <div className="profile-grid">

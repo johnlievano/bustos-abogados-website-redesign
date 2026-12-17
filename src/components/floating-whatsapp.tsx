@@ -37,8 +37,19 @@ export function FloatingWhatsApp() {
   }, []);
 
   return (<>
-    <a className="back-to-top-float" href="#inicio-pagina" data-visible={showBackToTop}
-      tabIndex={showBackToTop ? undefined : -1} aria-hidden={!showBackToTop} aria-label={t("Volver arriba")}>
+    {/* código nuevo edizon */}
+    <a
+      className="back-to-top-float"
+      href="#inicio-pagina"
+      data-visible={showBackToTop}
+      tabIndex={showBackToTop ? undefined : -1}
+      aria-hidden={!showBackToTop}
+      aria-label={t("Volver arriba")}
+      onClick={(event) => {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }}
+    >
       <ArrowUp size={23} aria-hidden="true" />
     </a>
     <a className="whatsapp-float" data-visible={visible} href={`https://wa.me/${number}?text=${encodeURIComponent(t(message))}`}

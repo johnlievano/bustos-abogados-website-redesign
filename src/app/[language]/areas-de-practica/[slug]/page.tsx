@@ -1,15 +1,15 @@
+import Template from '@/components/pages/areas-de-practica-detalle';
+import { CmsPage, managedDocument, managedMetadata } from '@/components/cms-document';
 import { getTranslation } from '@/lib/i18n-server';
-import { TrademarkGuide } from '@/components/trademark-guide';
-import { PracticeEnd } from '@/components/practice-end';
-import { MaskTitle } from '@/components/mask-title';
-import { LocalizedLink as Link } from '@/components/language-provider';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { ArrowUpRight, ArrowLeft, Check, FileText } from 'lucide-react';
 import { practices } from '@/lib/content';
-import { PageHero, SectionEyebrow, PracticeIcon } from '@/components/site';
-export function generateStaticParams(){return practices.map(p=>({slug:p.slug}))}
-export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {language,t}=await getTranslation();const {slug}=await params;const p=practices.find(x=>x.slug===slug);return {title:p?.slug === "marcas" ? (language === "es" ? "Registro de Marcas en Colombia" : "Trademark Registration in Colombia") : t(p?.title ?? "Practice area"),description:p ? t(p.short) : undefined}}
+
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{const {language,t}=await getTranslation();const {slug}=await params;
+const cms=await managedMetadata('/areas-de-practica/'+slug,language);if(cms)return cms;
+const p=practices.find(x=>x.slug===slug);return {title:p?.slug === "marcas" ? (language === "es" ? "Registro de Marcas en Colombia" : "Trademark Registration in Colombia") : t(p?.title ?? "Practice area"),description:p ? t(p.short) : undefined}}
 export default async function PracticePage({params}:{params:Promise<{slug:string}>}){
   const { language, t } = await getTranslation();
-const {slug}=await params;const p=practices.find(x=>x.slug===slug);if(!p)notFound();const others = p.related.flatMap(relatedSlug => practices.filter(area => area.slug === relatedSlug));return <main className="practice-detail"><PageHero eyebrow={t("ÁREA DE PRÁCTICA / ${p.number}").replace("${p.number}", String(p.number))} title={p.slug === "marcas" ? (language === "es" ? "Registro de Marcas en Colombia" : "Trademark Registration in Colombia") : t(p.title)} description={t(p.short)}/><section className="simple-section"><div className="container service-layout"><div className="service-main"><Link href="/areas-de-practica" className="back-link"><ArrowLeft size={16}/> {t("Todas las áreas")}</Link>{p.slug === "marcas" ? <TrademarkGuide /> : <><SectionEyebrow>{t("¿CÓMO PODEMOS AYUDARLE?")}</SectionEyebrow><MaskTitle>{t(p.heading)}</MaskTitle><p className="service-lead">{t(p.intro)}</p><div className="service-audience"><span>{t("¿A QUIÉN PUEDE SERVIRLE?")}</span><p>{t(p.audience)}</p></div><div className="service-block"><MaskTitle as="h3">{t("Asuntos en los que asesora la firma")}</MaskTitle><ul className="check-list">{p.services.map(item=><li key={item}><Check size={16}/>{t(item)}</li>)}</ul></div><div className="service-block prepare-block"><div className="block-icon"><FileText size={23} strokeWidth={1.5}/></div><div><MaskTitle as="h3">{t("Antes de contactar")}</MaskTitle><p>{t("Si es posible, tenga a mano esta información para describir mejor su caso. No envíe documentos confidenciales en el primer contacto.")}</p><ul className="number-list">{p.prepare.map((item,i)=><li key={item}><span>{String(i+1).padStart(2,'0')}</span>{t(item)}</li>)}</ul></div></div></>}<p className="legal-note">{t("Esta información es general y no constituye asesoría jurídica para una situación particular. Los trámites y resultados dependen de las circunstancias de cada caso y de la autoridad competente.")}</p></div><div className="service-aside-position"><aside className="service-aside"><div className="aside-icon"><PracticeIcon name={p.icon} size={34}/></div><span>{t("COMIENCE AQUÍ")}</span><h3>{t("Hablemos de su caso.")}</h3><p>{t("Comparta una breve descripción de su necesidad y el país relacionado. El equipo podrá conocer el contexto antes de conversar con usted.")}</p><Link href="#consulta" className="button button-gold">{t("Solicitar una consulta")} <ArrowUpRight size={18}/></Link></aside></div></div></section><PracticeEnd practice={p} related={others} /></main>}
+const {slug}=await params;
+const cms=await managedDocument('/areas-de-practica/'+slug,language);if(cms)return <CmsPage document={cms}/>;
+  return <Template params={params}/>;
+}

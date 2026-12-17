@@ -1,4 +1,7 @@
-import { getTranslation } from '@/lib/i18n-server';
+// código nuevo edizon
+import type { CSSProperties } from 'react';
+import { getTranslation, translationFor } from '@/lib/i18n-server';
+import type { Language } from '@/lib/i18n';
 import Image, { getImageProps } from 'next/image';
 import { LocalizedLink as Link } from '@/components/language-provider';
 import { ArrowUpRight, Check, Globe2, GraduationCap, ShieldCheck } from 'lucide-react';
@@ -19,8 +22,21 @@ const services = [
   'Asesoría en derechos de autor y software',
 ];
 
-export async function FirmPerspective() {
-  const { t } = await getTranslation();
+// código nuevo edizon
+export async function FirmPerspective({
+  language,
+  blockId,
+  blockStyle,
+  customHeading,
+  customIntro,
+}: {
+  language?: Language;
+  blockId?: string;
+  blockStyle?: CSSProperties;
+  customHeading?: string;
+  customIntro?: string;
+} = {}) {
+  const t = language ? await translationFor(language) : (await getTranslation()).t;
   const mapAlt = t("Mapa ilustrado con una conexión entre Florida y Colombia");
   const { props: tabletMap } = getImageProps({
     src: '/images/alcance-internacional-tablet.webp',
@@ -31,11 +47,20 @@ export async function FirmPerspective() {
   });
 
   return (
-    <section className="perspective-section firm-perspective" id="por-que-bustos" aria-labelledby="firm-perspective-title">
+    <section
+      className="perspective-section firm-perspective"
+      id="por-que-bustos"
+      aria-labelledby="firm-perspective-title"
+      data-cms-block-id={blockId}
+      data-cms-block-type={blockId ? 'rich-text' : undefined}
+      style={blockStyle}
+    >
       <div className="container">
         <header className="firm-perspective-heading">
-          <MaskTitle id="firm-perspective-title">{t("¿Por qué elegir a Bustos Abogados?")}</MaskTitle>
-          <p>{t("Asesoría en propiedad intelectual con experiencia local y alcance internacional.")}</p>
+          {customHeading
+            ? <h2 id="firm-perspective-title">{customHeading}</h2>
+            : <MaskTitle id="firm-perspective-title">{t("¿Por qué elegir a Bustos Abogados?")}</MaskTitle>}
+          <p>{customIntro || t("Asesoría en propiedad intelectual con experiencia local y alcance internacional.")}</p>
         </header>
         <div className="perspective-grid">
           <div className="perspective-copy">
@@ -53,10 +78,13 @@ export async function FirmPerspective() {
             </a>
           </div>
           <figure className="reach-graphic">
-            <picture>
-              <source media="(768px <= width <= 1024px)" srcSet={tabletMap.srcSet} sizes={tabletMap.sizes} />
-              <Image src="/images/alcance-internacional.webp" alt={mapAlt} fill sizes="(width < 768px) 94vw, (max-width: 1320px) 44vw, 555px" />
-            </picture>
+            {/* código nuevo edizon: separa la imagen del mapa respecto a figcaption para poder mover el texto libremente */}
+            <div className="reach-graphic-media">
+              <picture>
+                <source media="(768px <= width <= 1024px)" srcSet={tabletMap.srcSet} sizes={tabletMap.sizes} />
+                <Image src="/images/alcance-internacional.webp" alt={mapAlt} fill sizes="(width < 768px) 94vw, (max-width: 1320px) 44vw, 555px" />
+              </picture>
+            </div>
             <figcaption>Bogotá, Colombia <span aria-hidden="true">·</span> {t("Fort Lauderdale, Estados Unidos")}</figcaption>
           </figure>
         </div>

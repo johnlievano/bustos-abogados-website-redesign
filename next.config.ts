@@ -2,18 +2,22 @@ import type { NextConfig } from 'next';
 import { archiveArticles } from './src/lib/autoria';
 import { practices } from './src/lib/content';
 const nextConfig: NextConfig = {
+ // código nuevo edizon
+ poweredByHeader: false,
+ skipTrailingSlashRedirect: process.env.BUSTOS_CMS_REQUIRED === '1',
+ experimental: { useTypeScriptCli: false },
  async rewrites() {
   return {
    beforeFiles: [
     { source: '/', destination: '/es' },
     { source: '/:section(firma|areas-de-practica|recursos|contacto|preguntas-frecuentes|privacidad)', destination: '/es/:section' },
-    { source: '/:section(areas-de-practica|recursos)/:slug', destination: '/es/:section/:slug' },
+    { source: '/:section(firma|areas-de-practica|recursos)/:slug', destination: '/es/:section/:slug' },
    ],
    afterFiles: [],
-   fallback: [],
+   fallback: [{ source: '/:path+', destination: '/es/:path+' }],
   };
  },
- async redirects(){return [
+ async redirects(){if (process.env.BUSTOS_CMS_REQUIRED === '1') return [];return [
   {source:'/contact-us/',destination:'/contacto',permanent:true},
   {source:'/contactactanos-propiedad-intelectual-colombia/',destination:'/contacto',permanent:true},
   {source:'/equipo-abogados-altamente-calificado/',destination:'/firma',permanent:true},

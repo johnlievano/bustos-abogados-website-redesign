@@ -1,3 +1,5 @@
+import {cmsAsset,type CmsDocument} from '@/lib/cms';
+import { SiteAnchor } from './language-provider';
 import { getTranslation } from '@/lib/i18n-server';
 import Image from 'next/image';
 import { LocalizedLink as Link } from '@/components/language-provider';
@@ -13,7 +15,7 @@ import { contact, practices } from '@/lib/content';
 
 type BlogArticle = (typeof resourceArticles)[number];
 
-export async function AutoriaArticleEnd({ article }: { article: BlogArticle }) {
+export async function AutoriaArticleEnd({ article, relatedDocs, fields={},map,profile }: { relatedDocs?:CmsDocument[]|null; fields?:Record<string,string>; map?:string; profile?:string; article: Pick<BlogArticle, "slug" | "category"> }) {
   const { t } = await getTranslation();
 
   const group = (category: string) => {
@@ -21,7 +23,14 @@ export async function AutoriaArticleEnd({ article }: { article: BlogArticle }) {
     return category === 'IA y tecnología' ? 'tecnología' : 'empresarial';
   };
   const others = resourceArticles.filter(entry => entry.slug !== article.slug);
-  const related = [
+  const related = relatedDocs ? relatedDocs.map(doc=>{
+    const slug=doc.path.split('/').pop()!;
+    const hero=doc.revision.blocks.find(b=>b.type==='hero')?.data;
+    const original=resourceArticles.find(a=>a.slug===slug);
+    return {slug,title:doc.metadata.title,category:doc.metadata.taxonomies?.find(t=>t.kind==='CATEGORY')?.name||String(hero?.eyebrow||original?.category||'AutorIA Blog'),
+      description:String(hero?.intro||original?.description||doc.metadata.seo.description),read:original?.read||Math.max(1,Math.ceil(JSON.stringify(doc.revision.blocks).split(/\s+/).length/220))+' min',
+      cover:doc.metadata.featuredImage?cmsAsset(doc.metadata.featuredImage):undefined,legacyPath:original&&'legacyPath' in original?String(original.legacyPath):undefined};
+  }) : [
     ...others.filter(entry => group(entry.category) === group(article.category)),
     ...others.filter(entry => group(entry.category) !== group(article.category)),
   ].slice(0, 3);
@@ -32,20 +41,20 @@ export async function AutoriaArticleEnd({ article }: { article: BlogArticle }) {
         <div className="container autoria-contact-inner">
           <div>
             <MaskTitle id="autoria-contact-title">
-              {group(article.category) === 'marcas' ? t("¿Tiene dudas sobre su marca en Colombia o Estados Unidos?") : t("¿Quiere revisar su caso con el equipo?")}
+              {fields.contactTitle || (group(article.category) === 'marcas' ? t("¿Tiene dudas sobre su marca en Colombia o Estados Unidos?") : t("¿Quiere revisar su caso con el equipo?"))}
             </MaskTitle>
-            <p>{t("Cuéntenos qué necesita resolver. El equipo puede ayudarle a identificar el siguiente paso.")}</p>
+            <p>{fields.contactText || t("Cuéntenos qué necesita resolver. El equipo puede ayudarle a identificar el siguiente paso.")}</p>
             <div className="autoria-contact-links">
-              <a className="button button-burgundy" href={contact.whatsapp}>
-                <BrandIcon name="WhatsApp" size={19} /> WhatsApp · {contact.phone}
-              </a>
-              <a className="text-link" href={`mailto:${contact.email}`}>
-                <Mail size={18} aria-hidden="true" /> {contact.email}
-              </a>
+              <SiteAnchor className="button button-burgundy" href={fields.phone ? 'https://wa.me/'+fields.phone.replace(/\D/g,'') : contact.whatsapp}>
+                <BrandIcon name="WhatsApp" size={19} /> WhatsApp · <span>{fields.phone || contact.phone}</span>
+              </SiteAnchor>
+              <SiteAnchor className="text-link" href={`mailto:${fields.email || contact.email}`}>
+                <Mail size={18} aria-hidden="true" /> <span>{fields.email || contact.email}</span>
+              </SiteAnchor>
             </div>
             <FirmSocialLinks />
           </div>
-          <Image src="/images/alcance-internacional.webp" alt="" width={400} height={400}
+          <Image unoptimized={!!map} src={map||"/images/alcance-internacional.webp"} alt="" width={400} height={400}
             sizes="(max-width: 760px) 90vw, 400px" className="autoria-contact-map" />
         </div>
       </section>
@@ -58,11 +67,11 @@ export async function AutoriaArticleEnd({ article }: { article: BlogArticle }) {
             {related.map(entry => <ArticleCard key={entry.slug} article={entry} />)}
           </div>
           <aside className="autoria-profile" aria-labelledby="autoria-profile-title">
-            <Image src={henryBustos.photo} alt="" width={96} height={96} />
+            <Image unoptimized={!!profile} src={profile||henryBustos.photo} alt="" width={96} height={96} />
             <div>
-              <h2 id="autoria-profile-title">{t("Sobre Henry Bustos")}</h2>
-              <p>{t(henryBustos.bio)}</p>
-              <Link href={`/firma#${henryBustos.id}`} className="text-link">{t("Ver perfil de Henry Bustos")} <ArrowRight size={16} aria-hidden="true" /></Link>
+              <h2 id="autoria-profile-title">{fields.profileTitle || t("Sobre Henry Bustos")}</h2>
+              <p>{fields.profileText || t(henryBustos.bio)}</p>
+              <Link href={`/firma#${henryBustos.id}`} className="text-link">{fields.profileLink || t("Ver perfil de Henry Bustos")} <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
           </aside>
         </div>

@@ -5,7 +5,9 @@ import Image from 'next/image';
 import { Play } from 'lucide-react';
 import { useState } from 'react';
 
-export function InterviewPlayer({ id, title }: { id: string; title: string }) {
+export function InterviewPlayer({ id, title, poster = '/images/autoria/entrevista-ntn24.webp' }: {
+  id: string; title: string; poster?: string;
+}) {
   const { t } = useTranslation();
 
   const [playing, setPlaying] = useState(false);
@@ -21,8 +23,9 @@ export function InterviewPlayer({ id, title }: { id: string; title: string }) {
           allowFullScreen
         />
       ) : (
-        <button type="button" onClick={() => setPlaying(true)} aria-label={t("Reproducir entrevista: ${title}").replace("${title}", String(title))}>
-          <Image src="/images/autoria/entrevista-ntn24.webp" alt="" fill
+        <button type="button" onClick={() => setPlaying(true)} aria-label={t("Reproducir entrevista: ${title}").replace("${title}", String(title))}
+          data-cms-video={id} data-cms-video-title={title} data-cms-video-poster={poster}>
+          <Image src={poster} alt="" fill unoptimized={poster.startsWith('/cms-media/')}
             sizes="(max-width: 760px) 95vw, (max-width: 1320px) 48vw, 650px" />
           <span><Play size={16} fill="currentColor" aria-hidden="true" /> {t("Reproducir entrevista")}</span>
         </button>
